@@ -58,6 +58,9 @@ window.SITE_CONTENT.en = {
       hourUnit: "hrs",
       planRange: "{from} to {to}. Starts today.",
       weekLabel: "Week {n}",
+      chipLearn: "New material {m} min",
+      chipRecall: "Recall {m} min",
+      revBlockTitle: "Revision and the exam",
       restTitle: "Rest",
       restMeta: "No studying today. Sleep, walk, come back tomorrow.",
       learnMeta: "{h} hrs: {lm} min of new material, {rm} min of recall and questions.",
@@ -84,7 +87,7 @@ window.SITE_CONTENT.en = {
 
   hero: {
     kicker: "A practical guide · any age · any subject",
-    title: "Start studying from zero",
+    title: "You don't need to be good at it. You need to know where to start.",
     lead: "You don't need to be gifted at the subject, and you don't need to love it on day one. You need to know where to start, what to do in each session, and how to tell you are actually moving. This guide takes you from \"I know nothing\" to a plan you can run today.",
     primary: "Build your plan",
     secondary: "Start at step one",

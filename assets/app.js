@@ -236,36 +236,36 @@
 
     var out = [];
     var studyIndex = 0;
+    var revStart = -1;
     for (var m = 0; m < days.length; m++) {
       var day = days[m];
-      var entry = { date: day.date, kind: 'rest', title: '', meta: '', badge: '' };
+      var entry = {
+        date: day.date, kind: 'rest', title: '', badge: '',
+        hours: hours, learnMin: learnMin, recallMin: recallMin, note: ''
+      };
       if (day.rest) {
         entry.title = UI.tool.restTitle;
-        entry.meta = UI.tool.restMeta;
-        entry.badge = '';
         out.push(entry);
         continue;
       }
       var isRevision = revision.indexOf(day) !== -1;
       var isLastDay = m === days.length - 1;
       if (isRevision) {
-        var ri = revision.indexOf(day);
+        if (revStart === -1) revStart = out.length;
         if (isLastDay) {
           entry.kind = 'light';
           entry.title = UI.tool.lightTitle;
-          entry.meta = UI.tool.lightMeta;
           entry.badge = UI.tool.badgeLight;
+          entry.note = UI.tool.lightMeta;
         } else if (day === mockDay) {
           entry.kind = 'mock';
           entry.title = UI.tool.mockTitle;
-          entry.meta = UI.tool.mockMeta.replace('{h}', n(hours));
           entry.badge = UI.tool.badgeMock;
+          entry.note = UI.tool.mockMeta.replace('{h}', n(hours));
         } else {
           var rr = revRanges[reviewDays.indexOf(day)];
           entry.kind = 'review';
           entry.title = rr ? UI.tool.reviewOf + ' ' + rangeLabel(unit, rr[0], rr[1]) : UI.tool.reviewAll;
-          entry.meta = UI.tool.reviewMeta.replace('{h}', n(hours)).replace('{m}', n(recallMin));
-          entry.badge = UI.tool.badgeRev;
         }
       } else {
         var r = ranges[studyIndex];
@@ -273,12 +273,9 @@
         if (r) {
           entry.kind = 'learn';
           entry.title = rangeLabel(unit, r[0], r[1]);
-          entry.meta = UI.tool.learnMeta
-            .replace('{h}', n(hours)).replace('{lm}', n(learnMin)).replace('{rm}', n(recallMin));
         } else {
-          entry.kind = 'review';
+          entry.kind = 'spare';
           entry.title = UI.tool.spareTitle;
-          entry.meta = UI.tool.spareMeta.replace('{h}', n(hours));
           entry.badge = UI.tool.badgeRev;
         }
       }
@@ -308,61 +305,114 @@
       unit: unit,
       hours: hours,
       days: out,
+      revStart: revStart === -1 ? out.length : revStart,
       notes: notes,
       first: days[0].date,
       last: days[days.length - 1].date
     };
   }
 
+  function rangeSpan(a, b) {
+    var sameMonth = a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear();
+    if (sameMonth) return fmtDayMonth.format(a).replace(/[^\d\u0660-\u0669]+.*$/, '').trim() + ' – ' + fmtDayMonth.format(b);
+    return fmtDayMonth.format(a) + ' – ' + fmtDayMonth.format(b);
+  }
+
+  function chipsHTML(d) {
+    var chips = [];
+    if (d.kind === 'learn') {
+      chips.push(['learn', esc(UI.tool.chipLearn.replace('{m}', n(d.learnMin)))]);
+      chips.push(['recall', esc(UI.tool.chipRecall.replace('{m}', n(d.recallMin)))]);
+    } else if (d.kind === 'review') {
+      if (d.recallMin) chips.push(['recall', esc(UI.tool.chipRecall.replace('{m}', n(d.recallMin)))]);
+    }
+    if (!chips.length) return '';
+    return '<ul class="day-chips">' + chips.map(function (c) {
+      return '<li class="dchip dchip--' + c[0] + '">' + c[1] + '</li>';
+    }).join('') + '</ul>';
+  }
+
+  function dayRow(d) {
+    var showTime = d.kind === 'learn' || d.kind === 'review' || d.kind === 'spare';
+    var when = '<div class="day-when"><b>' + esc(fmtWeekday.format(d.date)) + '</b>' +
+      '<span>' + esc(fmtDayMonth.format(d.date)) + '</span>' +
+      (showTime ? '<em>' + n(d.hours) + ' ' + esc(UI.tool.hourUnit) + '</em>' : '') + '</div>';
+    if (d.kind === 'rest') {
+      return '<li class="day day--rest">' + when +
+        '<div class="day-body"><p class="day-rest">' + esc(d.title) + '</p></div></li>';
+    }
+    var badge = (d.badge && (d.kind === 'mock' || d.kind === 'light'))
+      ? '<p class="day-tags"><span class="badge badge--' + d.kind + '">' + esc(d.badge) + '</span></p>'
+      : '';
+    return '<li class="day day--' + d.kind + '">' + when +
+      '<div class="day-body">' + badge +
+        '<p class="day-title">' + esc(d.title) + '</p>' +
+        chipsHTML(d) +
+        (d.note ? '<p class="day-note">' + esc(d.note) + '</p>' : '') +
+      '</div></li>';
+  }
+
   function renderPlan(plan) {
     if (plan.error) {
       return '<div class="plan-error"><strong>' + esc(UI.tool.errorTitle) + '</strong>' + esc(plan.error) + '</div>';
     }
-    var stats = [
-      [UI.tool.statDays, n(plan.totalDays)],
-      [UI.tool.statStudy, n(plan.studyCount)],
-      [UI.tool.statRev, n(plan.revCount)],
-      [UI.tool.statRest, n(plan.restCount)],
-      [UI.tool.statPerDay, n(plan.perDayUnits) + ' <span>' + esc(UI.units[plan.unit].short) + '</span>'],
-      [UI.tool.statHours, n(plan.hours) + ' <span>' + esc(UI.tool.hourUnit) + '</span>']
+    var facts = [
+      [UI.tool.statDays, n(plan.totalDays), true],
+      [UI.tool.statStudy, n(plan.studyCount), false],
+      [UI.tool.statRev, n(plan.revCount), false],
+      [UI.tool.statRest, n(plan.restCount), false]
     ];
-    var summary = '<dl class="plan-summary">' + stats.map(function (s, i) {
-      return '<div class="stat' + (i === 0 ? ' stat--accent' : '') + '"><dt>' + esc(s[0]) + '</dt><dd>' + s[1] + '</dd></div>';
+    var factsHTML = '<dl class="plan-facts">' + facts.map(function (f) {
+      return '<div class="fact' + (f[2] ? ' fact--key' : '') + '"><dt>' + esc(f[0]) + '</dt><dd>' + f[1] + '</dd></div>';
     }).join('') + '</dl>';
 
-    var head = '<p class="small" style="margin:0 0 12px">' +
-      esc(UI.tool.planRange
-        .replace('{from}', fmtWeekday.format(plan.first) + ' ' + fmtDayMonthLong.format(plan.first))
-        .replace('{to}', fmtWeekday.format(plan.last) + ' ' + fmtDayMonthLong.format(plan.last))) +
-      '</p>';
+    var perDay = '<p class="plan-perday">' +
+      '<span>' + esc(UI.tool.statPerDay) + ' <b>' + n(plan.perDayUnits) + ' ' + esc(UI.units[plan.unit].short) + '</b></span>' +
+      '<span>' + esc(UI.tool.statHours) + ' <b>' + n(plan.hours) + ' ' + esc(UI.tool.hourUnit) + '</b></span></p>';
+
+    var range = '<p class="plan-range">' + esc(UI.tool.planRange
+      .replace('{from}', fmtWeekday.format(plan.first) + ' ' + fmtDayMonthLong.format(plan.first))
+      .replace('{to}', fmtWeekday.format(plan.last) + ' ' + fmtDayMonthLong.format(plan.last))) + '</p>';
 
     var notes = plan.notes.length
       ? '<ul class="plan-notes">' + plan.notes.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'
       : '';
 
-    var weeks = [];
-    for (var i = 0; i < plan.days.length; i += 7) weeks.push(plan.days.slice(i, i + 7));
-    var weeksHTML = weeks.map(function (week, wi) {
-      var a = week[0].date, b = week[week.length - 1].date;
-      var rows = week.map(function (d) {
-        var cls = 'day' + (d.kind === 'rest' ? ' is-rest' : '') + (d.kind === 'light' || d.kind === 'mock' ? ' is-milestone' : '');
-        return '<li class="' + cls + '">' +
-          '<div class="day-date"><b>' + esc(fmtWeekday.format(d.date)) + '</b>' + esc(fmtDayMonth.format(d.date)) + '</div>' +
-          '<div class="day-main">' +
-            (d.badge ? '<p class="day-tags"><span class="badge badge--' + (d.kind === 'rest' ? 'rest' : d.kind === 'mock' ? 'mock' : 'rev') + '">' + esc(d.badge) + '</span></p>' : '') +
-            '<p class="day-title">' + esc(d.title) + '</p>' +
-            '<p class="day-meta">' + esc(d.meta) + '</p>' +
-          '</div>' +
-        '</li>';
-      }).join('');
-      return '<div class="week">' +
-        '<div class="week-head"><h4>' + esc(UI.tool.weekLabel.replace('{n}', n(wi + 1))) + '</h4>' +
-        '<span>' + esc(fmtDayMonth.format(a) + ' – ' + fmtDayMonth.format(b)) + '</span></div>' +
-        '<ul class="days">' + rows + '</ul>' +
-      '</div>';
-    }).join('');
+    var revStart = typeof plan.revStart === 'number' ? plan.revStart : plan.days.length;
+    var learnDays = plan.days.slice(0, revStart);
+    var revDays = plan.days.slice(revStart);
 
-    return head + summary + notes + weeksHTML;
+    var weeksHTML = '';
+    if (learnDays.length) {
+      var weekCount = Math.ceil(learnDays.length / 7);
+      var base = Math.floor(learnDays.length / weekCount);
+      var extra = learnDays.length % weekCount;
+      var weeks = [];
+      var cursor = 0;
+      for (var i = 0; i < weekCount; i++) {
+        var size = base + (i < extra ? 1 : 0);
+        weeks.push(learnDays.slice(cursor, cursor + size));
+        cursor += size;
+      }
+      weeksHTML = '<div class="weeks">' + weeks.map(function (week, wi) {
+        var a = week[0].date, b = week[week.length - 1].date;
+        return '<section class="week">' +
+          '<header class="week-head"><h4>' + esc(UI.tool.weekLabel.replace('{n}', n(wi + 1))) + '</h4>' +
+          '<span>' + esc(rangeSpan(a, b)) + '</span></header>' +
+          '<ol class="days">' + week.map(dayRow).join('') + '</ol>' +
+        '</section>';
+      }).join('') + '</div>';
+    }
+
+    var revHTML = revDays.length
+      ? '<section class="rev">' +
+          '<header class="rev-head"><h4>' + esc(UI.tool.revBlockTitle) + '</h4>' +
+          '<span>' + esc(rangeSpan(revDays[0].date, revDays[revDays.length - 1].date)) + '</span></header>' +
+          '<ol class="days">' + revDays.map(dayRow).join('') + '</ol>' +
+        '</section>'
+      : '';
+
+    return range + factsHTML + perDay + notes + weeksHTML + revHTML;
   }
 
   function wireTool() {
@@ -412,7 +462,7 @@
     ['change', 'input'].forEach(function (ev) {
       form.addEventListener(ev, function (e) {
         if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'number') return;
-        if (out.querySelector('.plan-error') || out.querySelector('.plan-summary')) generate();
+        if (out.querySelector('.plan-error') || out.querySelector('.plan-facts')) generate();
       });
     });
     generate();
