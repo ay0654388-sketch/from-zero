@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Zero · من الصفر</title>
+<meta name="description" content="A practical guide to starting any subject from scratch. دليل عملي لبدء المذاكرة من الصفر.">
+<meta name="theme-color" content="#f7f4ee">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2311604b'/%3E%3Ccircle cx='16' cy='16' r='6' fill='none' stroke='%23fffdf8' stroke-width='2.4'/%3E%3C/svg%3E">
+<style>
+  :root{--bg:#f7f4ee;--surface:#fffdf8;--ink:#17150f;--muted:#5f584c;--line:#e6ded0;--accent:#11604b;--accent-soft:#e6f0ea}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;padding:28px 20px;background:var(--bg);color:var(--ink);
+       font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6}
+  .card{width:100%;max-width:520px}
+  .head{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+  .mark{width:34px;height:34px;border-radius:10px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:600}
+  .wordmark{display:flex;flex-direction:column;line-height:1.25}
+  .wordmark b{font-size:.98rem;font-weight:600}
+  .wordmark span{font-size:.85rem;color:var(--muted);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
+  h1{font-size:1.6rem;line-height:1.3;margin:0 0 6px;letter-spacing:-.01em}
+  .ar{direction:rtl;text-align:right;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;margin:0 0 26px}
+  .ar h1{font-size:1.7rem;letter-spacing:0}
+  p.lead{color:var(--muted);margin:0 0 22px;font-size:.95rem}
+  .links{display:grid;gap:10px;margin:0 0 22px;padding:0;list-style:none}
+  .links a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:12px 16px;
+           background:var(--surface);border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink)}
+  .links a:hover{border-color:#cfc4ae}
+  .links b{font-weight:600;font-size:1rem}
+  .links span{color:var(--muted);font-size:.82rem}
+  .links .go{color:var(--accent);font-size:.85rem;font-weight:600}
+  footer{color:var(--muted);font-size:.78rem;border-top:1px solid var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+<main class="card">
+  <header class="head">
+    <div class="mark" aria-hidden="true">0</div>
+    <div class="wordmark"><b>From Zero</b><span lang="ar">من الصفر</span></div>
+  </header>
+
+  <div class="ar" lang="ar" dir="rtl">
+    <h1>ابدأ المذاكرة من الصفر</h1>
+    <p class="lead">دليل عملي لأي مادة ولأي عمر. اختر لغتك للبدء.</p>
+  </div>
+
+  <ul class="links">
+    <li><a href="ar/" hreflang="ar" lang="ar" dir="rtl"><span><b>العربية</b><br><span>دليل المذاكرة من الصفر</span></span><span class="go">ابدأ ←</span></a></li>
+    <li><a href="en/" hreflang="en" lang="en"><span><b>English</b><br><span>A practical study guide</span></span><span class="go">Start →</span></a></li>
+  </ul>
+
+  <footer>
+    <p lang="en" dir="ltr" style="margin:0 0 6px">One guide, two languages. No accounts, no tracking.</p>
+    <p lang="ar" dir="rtl" style="margin:0;font-family:'IBM Plex Sans Arabic',sans-serif">دليل واحد بلغتين. بدون حساب وبدون تتبّع.</p>
+  </footer>
+</main>
+<script>
+  (function () {
+    var root = new URL('./', location.href);
+    [['ar', 'ar/'], ['en', 'en/'], ['x-default', '']].forEach(function (p) {
+      var l = document.createElement('link');
+      l.rel = p[0] === 'x-default' ? 'alternate' : 'alternate';
+      l.hreflang = p[0];
+      l.href = new URL(p[1], root).href;
+      document.head.appendChild(l);
+    });
+    var c = document.createElement('link');
+    c.rel = 'canonical'; c.href = root.href; document.head.appendChild(c);
+    try {
+      var saved = localStorage.getItem('minalsifr.lang');
+      if (saved && (saved === 'ar' || saved === 'en')) location.replace(saved + '/');
+    } catch (e) {}
+  })();
+</script>
+</body>
+</html>
