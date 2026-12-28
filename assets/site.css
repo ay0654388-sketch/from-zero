@@ -338,6 +338,7 @@ html[dir="ltr"] .field select{
 
 .plan-perday{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 16px;font-size:.82rem;color:var(--muted);line-height:1.5}
 .plan-perday b{color:var(--ink);font-weight:600}
+.plan-perday .sep{color:var(--line-strong)}
 
 .plan-notes{margin:0 0 18px;padding:0;list-style:none;display:grid;gap:8px}
 .plan-notes li{

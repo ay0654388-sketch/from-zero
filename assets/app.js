@@ -368,6 +368,7 @@
 
     var perDay = '<p class="plan-perday">' +
       '<span>' + esc(UI.tool.statPerDay) + ' <b>' + n(plan.perDayUnits) + ' ' + esc(UI.units[plan.unit].short) + '</b></span>' +
+      '<span class="sep" aria-hidden="true">·</span>' +
       '<span>' + esc(UI.tool.statHours) + ' <b>' + n(plan.hours) + ' ' + esc(UI.tool.hourUnit) + '</b></span></p>';
 
     var range = '<p class="plan-range">' + esc(UI.tool.planRange
