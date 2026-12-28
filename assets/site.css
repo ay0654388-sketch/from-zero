@@ -1,5 +1,8 @@
 /* From Zero / من الصفر — shared styles. Logical properties throughout so RTL and LTR share one stylesheet. */
 
+/* The [hidden] attribute must win over the layout display values below. */
+[hidden]{display:none !important}
+
 :root{
   --bg:#f7f4ee;
   --surface:#fffdf8;
