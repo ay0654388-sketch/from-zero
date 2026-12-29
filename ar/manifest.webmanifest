@@ -1,0 +1,44 @@
+{
+  "id": "./",
+  "name": "من الصفر: كيف تبدأ المذاكرة من الصفر",
+  "short_name": "من الصفر",
+  "description": "دليل عملي لكل من يريد أن يتعلم مادة جديدة من الصفر: من أين تبدأ، كيف تعرف المطلوب، كيف تبني خطة، ما الطرق التي تعمل، وكيف تصل إلى الأسبوع الأخير.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "../",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#f7f4ee",
+  "theme_color": "#f7f4ee",
+  "icons": [
+    {
+      "src": "../assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/icons/icon-384.png",
+      "sizes": "384x384",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
