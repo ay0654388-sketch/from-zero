@@ -469,6 +469,57 @@
     generate();
   }
 
+
+  /* ---------- component layer ----------
+     Groups each h3 with the text under it into its own block, marks plain lists as
+     checklists, and folds the later blocks of a long section behind a disclosure.
+     Nothing is rewritten: nodes are only moved and wrapped. */
+  var BREAK_OUT = { OL: 1, UL: 1, TABLE: 1 };
+
+  function decorate() {
+    var pros = document.querySelectorAll('main .prose');
+    [].forEach.call(pros, function (prose) {
+      var kids = [].slice.call(prose.children);
+      var current = null;
+      kids.forEach(function (el) {
+        var isBreakOut = BREAK_OUT[el.tagName] ||
+          (el.classList && (el.classList.contains('note') || el.classList.contains('compare') ||
+            el.classList.contains('cards') || el.classList.contains('table-wrap')));
+        if (el.tagName === 'H3') {
+          current = document.createElement('div');
+          current.className = 'blk';
+          prose.insertBefore(current, el);
+          current.appendChild(el);
+          return;
+        }
+        if (isBreakOut) { current = null; return; }
+        if (current) current.appendChild(el);
+      });
+
+      [].forEach.call(prose.querySelectorAll('ul'), function (ul) {
+        if (!ul.classList.contains('steps')) ul.classList.add('checklist');
+      });
+
+      var blocks = [].slice.call(prose.querySelectorAll(':scope > .blk'));
+      if (blocks.length >= 5) {
+        var details = document.createElement('details');
+        details.className = 'more';
+        var summary = document.createElement('summary');
+        summary.textContent = UI.moreLabel;
+        details.appendChild(summary);
+        prose.insertBefore(details, blocks[2]);
+        // move everything from the third block to the end, in order, including
+        // tables, notes and comparisons that sit between them
+        var node = blocks[2];
+        while (node) {
+          var next = node.nextElementSibling;
+          details.appendChild(node);
+          node = next;
+        }
+      }
+    });
+  }
+
   /* ---------- head / meta ---------- */
 
   function setMeta() {
@@ -506,6 +557,7 @@
 
     document.body.insertAdjacentHTML('afterbegin',
       top + heroHTML() + tocHTML() + '<main id="main">' + sectionsHTML() + '</main>' + footerHTML());
+    decorate();
     wireTool();
   }
 

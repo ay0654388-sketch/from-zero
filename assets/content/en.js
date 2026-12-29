@@ -17,6 +17,7 @@ window.SITE_CONTENT.en = {
   ui: {
     skip: "Skip to content",
     libraryLink: "Library",
+    moreLabel: "The rest of the detail",
     langLabel: "Change language",
     tocTitle: "In this guide",
     units: {

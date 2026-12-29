@@ -17,6 +17,7 @@ window.SITE_CONTENT.ar = {
   ui: {
     skip: "تخطَّ إلى المحتوى",
     libraryLink: "المكتبة",
+    moreLabel: "باقي التفاصيل",
     langLabel: "تغيير اللغة",
     tocTitle: "في هذا الدليل",
     units: {
