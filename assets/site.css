@@ -597,3 +597,162 @@ html[lang="ar"] .prose ul.checklist li{margin-block:.7em}
 .prose > .note{margin:1.8em 0}
 .prose > .table-wrap{margin:1.8em 0}
 .prose > .compare{margin:1.8em 0}
+
+/* ============================================================
+   Colour system
+   Six accents, each with a mid tone (edges, dots, fills),
+   an ink tone for text, a tint for backgrounds and a line tone
+   for borders. Every ink/tint pair is above 7.5:1, and every
+   ink tone is above 7.5:1 on the page cream and on the card
+   surface, so body text never drops below AA at any size.
+   Meaning never rests on hue alone: each colour is carried by
+   a number, a label or a badge that says the same thing.
+   ============================================================ */
+
+:root{
+  --c1:#11604b; --c1-ink:#0b4133; --c1-tint:#e4efe9; --c1-line:#c8ded4; --c1-band:#e7f1ec;
+  --c2:#0d5c73; --c2-ink:#08414f; --c2-tint:#e2f0f3; --c2-line:#c4dfe6; --c2-band:#e5f2f5;
+  --c3:#31499a; --c3-ink:#23356e; --c3-tint:#e8ebf7; --c3-line:#ccd4ee; --c3-band:#eaedf8;
+  --c4:#7b3a70; --c4-ink:#58274f; --c4-tint:#f4e9f2; --c4-line:#e2cde0; --c4-band:#f5ebf3;
+  --c5:#a2611c; --c5-ink:#6f400f; --c5-tint:#f9edda; --c5-line:#efd9ba; --c5-band:#f9efdf;
+  --c6:#a33150; --c6-ink:#74213a; --c6-tint:#fbe9ee; --c6-line:#f2cdd8; --c6-band:#fcebef;
+}
+
+/* one accent per guide section; the last two reuse a tone on purpose:
+   the final week takes the planning blue, the recap returns to the brand green */
+.section{--sec:var(--c1);--sec-ink:var(--c1-ink);--sec-tint:var(--c1-tint);--sec-line:var(--c1-line);--sec-band:var(--c1-band)}
+#start     {--sec:var(--c1);--sec-ink:var(--c1-ink);--sec-tint:var(--c1-tint);--sec-line:var(--c1-line);--sec-band:var(--c1-band)}
+#know      {--sec:var(--c2);--sec-ink:var(--c2-ink);--sec-tint:var(--c2-tint);--sec-line:var(--c2-line);--sec-band:var(--c2-band)}
+#plan      {--sec:var(--c3);--sec-ink:var(--c3-ink);--sec-tint:var(--c3-tint);--sec-line:var(--c3-line);--sec-band:var(--c3-band)}
+/* from here on the head band thins out, so the page calms as it goes:
+   same hue, less of it, and the edge keeps the section legible */
+#methods   {--sec:var(--c4);--sec-ink:var(--c4-ink);--sec-tint:var(--c4-tint);--sec-line:var(--c4-line);--sec-band:color-mix(in srgb,var(--c4-band) 68%,#fff)}
+#session   {--sec:var(--c5);--sec-ink:var(--c5-ink);--sec-tint:var(--c5-tint);--sec-line:var(--c5-line);--sec-band:color-mix(in srgb,var(--c5-band) 58%,#fff)}
+#motivation{--sec:var(--c6);--sec-ink:var(--c6-ink);--sec-tint:var(--c6-tint);--sec-line:var(--c6-line);--sec-band:color-mix(in srgb,var(--c6-band) 50%,#fff)}
+#lastweek  {--sec:var(--c3);--sec-ink:var(--c3-ink);--sec-tint:var(--c3-tint);--sec-line:var(--c3-line);--sec-band:color-mix(in srgb,var(--c3-band) 44%,#fff)}
+#recap     {--sec:var(--c1);--sec-ink:var(--c1-ink);--sec-tint:var(--c1-tint);--sec-line:var(--c1-line);--sec-band:color-mix(in srgb,var(--c1-band) 56%,#fff)}
+
+/* the palette reads once, as a hairline under the bar */
+.topbar{position:sticky}
+.topbar::after{
+  content:"";position:absolute;inset-inline:0;bottom:-1px;height:2px;
+  background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3),var(--c4),var(--c5),var(--c6));
+}
+
+/* the hero sets the tone: a warm wash that fades out as the page begins */
+.hero{
+  background:
+    radial-gradient(88% 74% at 88% -12%, #fbe2c2 0%, rgba(251,226,194,0) 62%),
+    linear-gradient(180deg,#e9f1eb 0%,rgba(233,241,235,0) 78%);
+}
+
+/* section head: the number carries the section colour, the head carries a tint */
+.sec-head{
+  background:var(--sec-band);
+  border-inline-start:3px solid var(--sec);
+  border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+  padding:12px 14px;
+  margin-bottom:20px;
+}
+html[dir="rtl"] .sec-head{border-radius:var(--radius-sm) 0 0 var(--radius-sm)}
+.sec-num{color:var(--sec-ink);display:inline-flex;align-items:center;gap:7px}
+.sec-num::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--sec);flex:0 0 auto}
+.sec-kicker{color:var(--sec-ink)}
+
+/* the guide's cards take the section edge */
+.prose .blk,.steps > li,.compare-item,.card{border-inline-start:3px solid var(--sec)}
+.prose .blk > h3,.prose .steps > li h3,.compare-item h3{color:var(--ink)}
+.prose li::marker{color:var(--sec)}
+.prose ul.checklist li::before{background:var(--sec-line);border-color:var(--sec)}
+.prose details.more > summary{color:var(--sec-ink);background:var(--sec-tint);border-color:var(--sec-line)}
+.compare-item dt{color:var(--sec-ink)}
+
+/* step numbers take the section tint */
+.prose .steps > li::before{background:var(--sec-tint);color:var(--sec-ink);border:1px solid var(--sec-line)}
+
+/* callouts follow their section; the warm ones stay warm */
+.note{background:var(--sec-tint);border-inline-start-color:var(--sec)}
+.note strong{color:var(--sec-ink)}
+.note--warm{background:var(--c5-tint);border-inline-start-color:var(--c5)}
+.note--warm strong{color:var(--c5-ink)}
+
+/* contents chips preview each section's colour */
+.toc li:nth-child(1){--sec:var(--c1);--sec-ink:var(--c1-ink);--sec-line:var(--c1-line)}
+.toc li:nth-child(2){--sec:var(--c2);--sec-ink:var(--c2-ink);--sec-line:var(--c2-line)}
+.toc li:nth-child(3){--sec:var(--c3);--sec-ink:var(--c3-ink);--sec-line:var(--c3-line)}
+.toc li:nth-child(4){--sec:var(--c4);--sec-ink:var(--c4-ink);--sec-line:var(--c4-line)}
+.toc li:nth-child(5){--sec:var(--c5);--sec-ink:var(--c5-ink);--sec-line:var(--c5-line)}
+.toc li:nth-child(6){--sec:var(--c6);--sec-ink:var(--c6-ink);--sec-line:var(--c6-line)}
+.toc li:nth-child(7){--sec:var(--c3);--sec-ink:var(--c3-ink);--sec-line:var(--c3-line)}
+.toc li:nth-child(8){--sec:var(--c1);--sec-ink:var(--c1-ink);--sec-line:var(--c1-line)}
+.toc a::before{color:var(--sec-ink,var(--accent))}
+.toc a:hover{border-color:var(--sec-line,var(--line-strong))}
+
+/* two buttons, two jobs: brand green for the main action, indigo for the second */
+.btn--primary{background:var(--c1);color:#fff}
+.btn--primary:hover{background:var(--c1-ink);color:#fff}
+.btn--ghost{background:var(--c3-tint);color:var(--c3-ink);border-color:var(--c3-line)}
+.btn--ghost:hover{background:#dee4f5;color:var(--c3-ink)}
+html[lang="ar"] .btn{font-weight:600}
+
+/* ---------- plan output ---------- */
+
+.week-head{background:var(--c1-band)}
+.week{border-color:var(--c1-line)}
+.fact--key{background:var(--c1-tint);border-color:var(--c1-line)}
+.fact--key dd{color:var(--c1-ink)}
+.plan-error{background:var(--c6-tint);border-color:var(--c6-line);color:var(--c6-ink)}
+.plan-notes li{background:var(--c5-tint);color:var(--c5-ink);border-color:var(--c5-line)}
+.plan-notes li.is-info{background:var(--surface-2);color:var(--muted);border-color:var(--line)}
+
+/* new material and recall stay two different things, by colour and by label */
+.dchip--learn{background:var(--c1-tint);border-color:var(--c1-line);color:var(--c1-ink)}
+.dchip--recall{background:var(--c5-tint);border-color:var(--c5-line);color:var(--c5-ink)}
+.dchip--time{background:#fff;border-color:var(--line-strong);color:var(--ink)}
+
+/* rest stays quiet: no hue, a stripe and a dot instead */
+.day--rest{background:repeating-linear-gradient(135deg,rgba(23,21,15,.022) 0 7px,transparent 7px 14px)}
+.day-rest{color:var(--muted)}
+.day-rest::before{background:#c3b7a2}
+
+/* the mock exam keeps a colour of its own */
+.day--mock{background:var(--c4-band)}
+.badge--mock{background:var(--c4-tint);color:var(--c4-ink);border:1px solid var(--c4-line)}
+.day--light{background:var(--c5-band)}
+.badge--light{background:var(--c5-tint);color:var(--c5-ink);border:1px solid var(--c5-line)}
+
+/* ---------- library ---------- */
+
+/* one accent per category, shared by the filter chip and the card */
+[data-cat="school"]      {--cat:var(--c2);--cat-ink:var(--c2-ink);--cat-tint:var(--c2-tint);--cat-line:var(--c2-line)}
+[data-cat="university"]  {--cat:var(--c3);--cat-ink:var(--c3-ink);--cat-tint:var(--c3-tint);--cat-line:var(--c3-line)}
+[data-cat="languages"]   {--cat:var(--c4);--cat-ink:var(--c4-ink);--cat-tint:var(--c4-tint);--cat-line:var(--c4-line)}
+[data-cat="code"]        {--cat:var(--c6);--cat-ink:var(--c6-ink);--cat-tint:var(--c6-tint);--cat-line:var(--c6-line)}
+[data-cat="science"]     {--cat:var(--c5);--cat-ink:var(--c5-ink);--cat-tint:var(--c5-tint);--cat-line:var(--c5-line)}
+[data-cat="study"]       {--cat:var(--c1);--cat-ink:var(--c1-ink);--cat-tint:var(--c1-tint);--cat-line:var(--c1-line)}
+[data-cat="certificates"]{--cat:var(--c1);--cat-ink:var(--c1-ink);--cat-tint:var(--c1-tint);--cat-line:var(--c1-line)}
+
+.res-card{position:relative;overflow:hidden}
+.res-card::before{
+  content:"";position:absolute;inset-inline:0;top:0;height:3px;
+  background:var(--cat,var(--accent));border-radius:var(--radius) var(--radius) 0 0;
+}
+.res-cat{
+  display:inline-block;align-self:flex-start;color:var(--cat-ink,var(--accent-deep));
+  background:var(--cat-tint,var(--accent-soft));border:1px solid var(--cat-line,#cfe0d7);
+  border-radius:999px;padding:3px 10px;font-weight:600;
+}
+.res-open{color:var(--cat-ink,var(--accent-deep));background:var(--cat-tint,var(--accent-soft));border-color:var(--cat-line,#cfe0d7)}
+.res-open:hover{background:var(--cat-line,#d9e9e1);color:var(--cat-ink,var(--accent-deep))}
+.res-title a:hover{color:var(--cat-ink,var(--accent-deep))}
+.chip[data-cat]{border-color:var(--cat-line,var(--line))}
+.chip[data-cat]:hover{border-color:var(--cat,var(--line-strong))}
+.chip[aria-pressed="true"]{background:var(--cat,var(--accent));border-color:var(--cat,var(--accent));color:#fff}
+.lib-count{color:var(--c1-ink);background:var(--c1-tint);border-color:var(--c1-line)}
+
+@media print{
+  .sec-head{background:none !important}
+  .hero{background:none !important}
+  .topbar::after{display:none}
+  .res-card::before{display:none}
+}
