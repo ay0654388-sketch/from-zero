@@ -117,6 +117,22 @@
       return { el: li, cat: li.getAttribute('data-cat'), text: norm(li.textContent) };
     });
     var activeCat = 'all';
+    var STORE_LIB = 'minalsifr.lib';
+
+    function saveState() {
+      try { localStorage.setItem(STORE_LIB, JSON.stringify({ cat: activeCat, q: q.value })); } catch (e) {}
+    }
+    function restoreState() {
+      var saved;
+      try { saved = JSON.parse(localStorage.getItem(STORE_LIB) || 'null'); } catch (e) { saved = null; }
+      if (!saved || typeof saved !== 'object') return;
+      if (typeof saved.q === 'string') q.value = saved.q;
+      var match = chips.filter(function (c) { return c.getAttribute('data-cat') === saved.cat; })[0];
+      if (match) {
+        activeCat = saved.cat;
+        chips.forEach(function (o) { o.setAttribute('aria-pressed', String(o === match)); });
+      }
+    }
 
     function apply() {
       var term = norm(q.value.trim());
@@ -129,6 +145,7 @@
       empty.hidden = shown !== 0;
       grid.hidden = shown === 0;
       count.textContent = shown === 1 && UI.countOne ? UI.countOne : UI.count.replace('{n}', n(shown));
+      saveState();
     }
 
     q.addEventListener('input', apply);
@@ -139,6 +156,7 @@
         apply();
       });
     });
+    restoreState();
     apply();
   }
 

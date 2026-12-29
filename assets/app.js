@@ -8,6 +8,7 @@
   var LANG = (document.documentElement.getAttribute('lang') || 'ar').toLowerCase();
   var C = (window.SITE_CONTENT || {})[LANG];
   var STORE_KEY = 'minalsifr.lang';
+  var STORE_PLAN = 'minalsifr.lastPlan';
 
   if (!C) {
     document.body.innerHTML = '<p style="padding:24px;font-family:sans-serif">Missing content file for "' + LANG + '".</p>';
@@ -443,12 +444,38 @@
         rest: document.getElementById('f-rest').value
       };
     }
-    function generate() {
+    /* the last plan is kept in this browser only, so a visitor who closes the tab
+       comes back to their own plan instead of a default one */
+    function savePlan() {
+      try { localStorage.setItem(STORE_PLAN, JSON.stringify(read())); } catch (e) {}
+    }
+    function setField(id, value) {
+      var el = document.getElementById(id);
+      if (!el || value === undefined || value === null) return;
+      var before = el.value;
+      el.value = String(value);
+      if (el.value !== String(value)) el.value = before; /* option not valid, keep the default */
+    }
+    function restorePlan() {
+      var saved;
+      try { saved = JSON.parse(localStorage.getItem(STORE_PLAN) || 'null'); } catch (e) { saved = null; }
+      if (!saved || typeof saved !== 'object') return false;
+      var ok = false;
+      if (typeof saved.exam === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(saved.exam)) {
+        var d = parseISO(saved.exam);
+        if (!isNaN(d.getTime()) && startOfDay(d) >= startOfDay(new Date())) { exam.value = saved.exam; ok = true; }
+      }
+      if (!ok) return false;
+      setField('f-hours', saved.hours);
+      setField('f-units', saved.units);
+      setField('f-unit', saved.unit);
+      setField('f-rest', saved.rest);
+      return true;
+    }
+    function generate(save) {
       var plan = buildPlan(read());
       out.innerHTML = renderPlan(plan);
-      if (!plan.error) {
-        try { localStorage.setItem('minalsifr.lastPlan', JSON.stringify(read())); } catch (e) {}
-      }
+      if (!plan.error && save !== false) savePlan();
     }
     form.addEventListener('submit', function (e) { e.preventDefault(); generate(); });
     exam.addEventListener('change', updateWhen);
@@ -466,7 +493,11 @@
         if (out.querySelector('.plan-error') || out.querySelector('.plan-facts')) generate();
       });
     });
-    generate();
+
+    /* a returning visitor gets their own plan back; a first visit saves nothing
+       until the visitor actually builds one or changes a field */
+    if (restorePlan()) updateWhen();
+    generate(false);
   }
 
 
