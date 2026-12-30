@@ -18,11 +18,22 @@
 <script src="../assets/library.js"></script>
 
 <script>
-  if ("serviceWorker" in navigator) {
+  (function () {
+    if (!("serviceWorker" in navigator)) return;
+    /* a worker already in charge means this page came from an older build: when
+       the new worker takes over, load the page again so it is the new one. a
+       first visitor has no controller and must not reload for nothing. */
+    var hadController = !!navigator.serviceWorker.controller;
+    var reloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (!hadController || reloaded) return;
+      reloaded = true;
+      location.reload();
+    });
     addEventListener("load", function () {
       navigator.serviceWorker.register("../sw.js").catch(function () {});
     });
-  }
+  })();
 </script>
 </body>
 </html>
