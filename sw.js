@@ -1,7 +1,7 @@
 /* From Zero service worker template.
    build-sw.py fills in the cache name and the file list, then writes sw.js.
    Do not edit sw.js by hand. */
-const CACHE = 'fromzero-4ef7d9ae0dbc';
+const CACHE = 'fromzero-49d8f8e08f4e';
 const PRECACHE = [
   "./",
   "ar/",

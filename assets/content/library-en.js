@@ -24,6 +24,8 @@ window.SITE_LIBRARY.en = {
     all: "All",
     count: "{n} resources",
     countOne: "1 resource",
+    countOf: "{n} of {total} resources",
+    clearFilter: "Clear filter",
     empty: "Nothing matches your search.",
     emptyHint: "Try a shorter word, or choose All.",
     openLabel: "Open the site",

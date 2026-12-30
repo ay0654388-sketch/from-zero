@@ -24,6 +24,8 @@ window.SITE_LIBRARY.ar = {
     all: "الكل",
     count: "{n} مصدرًا",
     countOne: "مصدر واحد",
+    countOf: "{n} من {total} مصدرًا",
+    clearFilter: "امسح الفلتر",
     empty: "لا شيء يطابق بحثك.",
     emptyHint: "جرّب كلمة أقصر، أو اختر «الكل».",
     openLabel: "افتح المصدر",

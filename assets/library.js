@@ -46,7 +46,10 @@
       '<p class="kicker">' + esc(UI.kicker) + '</p>' +
       '<h1>' + esc(UI.title) + '</h1>' +
       '<p class="hero-lead">' + esc(UI.lead) + '</p>' +
-      '<p class="lib-count" id="lib-count" aria-live="polite">' + esc(UI.count.replace('{n}', n(D.entries.length))) + '</p>' +
+      '<p class="lib-count-row"><span class="lib-count" id="lib-count" aria-live="polite">' +
+        esc(UI.count.replace('{n}', n(D.entries.length))) + '</span>' +
+        '<button type="button" class="lib-clear" id="lib-clear" hidden>' +
+          '<span aria-hidden="true">✕</span>' + esc(UI.clearFilter) + '</button></p>' +
       '</div></section>';
   }
 
@@ -112,6 +115,7 @@
     var grid = document.getElementById('lib-grid');
     var empty = document.getElementById('lib-empty');
     var count = document.getElementById('lib-count');
+    var clear = document.getElementById('lib-clear');
     var chips = [].slice.call(document.querySelectorAll('.chip'));
     var items = [].slice.call(grid.children).map(function (li) {
       return { el: li, cat: li.getAttribute('data-cat'), text: norm(li.textContent) };
@@ -131,7 +135,19 @@
       if (match) {
         activeCat = saved.cat;
         chips.forEach(function (o) { o.setAttribute('aria-pressed', String(o === match)); });
+        revealChip(match);
       }
+    }
+
+    /* The filter row scrolls sideways, so a restored filter can sit outside the
+       visible strip and the page then looks like it lost most of the list.
+       Bring the chip the visitor is filtering by into the middle of the row. */
+    function revealChip(chip) {
+      var row = chip.parentNode;
+      var c = chip.getBoundingClientRect();
+      var f = row.getBoundingClientRect();
+      if (!f.width) return;
+      row.scrollLeft += (c.left - f.left) - (f.width - c.width) / 2;
     }
 
     function apply() {
@@ -144,11 +160,27 @@
       });
       empty.hidden = shown !== 0;
       grid.hidden = shown === 0;
-      count.textContent = shown === 1 && UI.countOne ? UI.countOne : UI.count.replace('{n}', n(shown));
+      /* The badge is the only place the library's size is stated, so a narrowed
+         list always names the total it came from: "6 of 46", never a bare "6"
+         that reads like the whole library shrank. */
+      var narrowed = activeCat !== 'all' || term !== '';
+      count.textContent = narrowed && UI.countOf
+        ? UI.countOf.replace('{n}', n(shown)).replace('{total}', n(items.length))
+        : (shown === 1 && UI.countOne ? UI.countOne : UI.count.replace('{n}', n(shown)));
+      /* a filtered library always offers the way back to all of it */
+      clear.hidden = !narrowed;
       saveState();
     }
 
     q.addEventListener('input', apply);
+    clear.addEventListener('click', function () {
+      q.value = '';
+      activeCat = 'all';
+      chips.forEach(function (o) { o.setAttribute('aria-pressed', String(o.getAttribute('data-cat') === 'all')); });
+      document.querySelector('.filters').scrollLeft = 0;
+      apply();
+      q.focus();
+    });
     chips.forEach(function (c) {
       c.addEventListener('click', function () {
         activeCat = c.getAttribute('data-cat');

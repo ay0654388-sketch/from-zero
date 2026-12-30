@@ -473,11 +473,27 @@ html[lang="ar"] .day-note{line-height:1.85}
 
 .lib-hero{padding-block:40px 12px}
 .lib-hero h1{font-size:clamp(1.9rem,7.6vw,2.7rem)}
+.lib-count-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:22px 0 0}
 .lib-count{
-  margin:22px 0 0;font-size:.86rem;color:var(--accent-deep);
+  font-size:.86rem;color:var(--accent-deep);
   background:var(--accent-soft);border:1px solid #cfe0d7;border-radius:999px;
-  display:inline-block;padding:5px 12px;
+  display:inline-block;padding:5px 12px;max-width:100%;
 }
+
+/* the way back to all 46, shown only while a filter or search narrows the list */
+.lib-clear{
+  font:inherit;font-size:.8rem;font-weight:600;cursor:pointer;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;
+  color:var(--accent-deep);background:var(--surface);border:1px solid var(--line-strong);
+}
+.lib-clear:hover{border-color:var(--accent)}
+.lib-clear:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lib-clear [aria-hidden]{font-size:.72em;line-height:1}
+
+/* No number badge may be squeezed or cut: a pill keeps the width its text needs,
+   and the count wraps inside itself rather than overflowing the hero, which clips. */
+.badge,.dchip,.chip,.res-cat{flex:0 0 auto;min-width:max-content}
+.lib-count,.lib-clear{flex:0 0 auto}
 
 .lib-controls{position:sticky;top:58px;z-index:30;background:var(--bg);
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
