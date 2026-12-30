@@ -83,6 +83,27 @@ window.SITE_CONTENT.en = {
       warnHours: "More than 6 hours of studying a day is rarely effective. Long hours without breaks cost focus.",
       warnSpare: "You have more days than material: {n} days become review and questions, which is the best use of them.",
       warnLong: "This is a long plan. Review it weekly and adjust the distribution instead of rewriting it."
+    },
+    share: {
+      button: "Make an image of this plan",
+      hint: "A 1080 × 1350 image of this plan, ready for a story or a post.",
+      busy: "Making the image",
+      ready: "Image ready",
+      saved: "Image saved. Share it anywhere.",
+      fallback: "Sharing is not available here, so the image downloads instead.",
+      error: "The image could not be made. Try again.",
+      title: "My study plan",
+      text: "A study plan built with From Zero",
+      file: "from-zero-plan",
+      image: {
+        kicker: "A study plan",
+        exam: "Exam: {date}",
+        cta: "Build yours at",
+        legendLearn: "New material",
+        legendRev: "Revision",
+        legendMock: "Mock exam",
+        legendRest: "Rest"
+      }
     }
   },
 

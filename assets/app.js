@@ -414,7 +414,176 @@
         '</section>'
       : '';
 
-    return range + factsHTML + perDay + notes + weeksHTML + revHTML;
+    return shareBarHTML() + range + factsHTML + perDay + notes + weeksHTML + revHTML;
+  }
+
+
+  /* ---------- the plan as an image ----------
+     One control beside the generated plan. The image is drawn in this browser with
+     canvas and the site's own fonts, so it works offline. A phone that can share
+     files gets the native share sheet; anything else gets a normal download. */
+
+  var imgCache = { key: '', blob: null };
+  var imgTimer = 0;
+  var IMG_PI = window.PlanImage;
+
+  function bodyFamily() {
+    var f = getComputedStyle(document.body).fontFamily || '';
+    return (f.split(',')[0] || 'sans-serif').replace(/["']/g, '').trim();
+  }
+
+  function weekStart() {
+    try {
+      var wi = new Intl.Locale(C.locale).weekInfo || new Intl.Locale(C.locale).getWeekInfo();
+      return (wi.firstDay || 7) % 7;
+    } catch (e) { return LANG === 'ar' ? 6 : 1; }
+  }
+
+  function weekLetters(start) {
+    var fmt = new Intl.DateTimeFormat(C.locale, { weekday: 'narrow' });
+    var out = [];
+    for (var i = 0; i < 7; i++) out.push(fmt.format(new Date(2024, 0, 7 + start + i)));
+    return out;
+  }
+
+  function specFor(plan) {
+    var t = UI.tool, s = UI.share.image;
+    var exam = addDays(plan.last, 1);
+    var kinds = {};
+    plan.days.forEach(function (d) { kinds[d.kind === 'light' ? 'review' : d.kind] = true; });
+    var legend = [];
+    if (kinds.learn) legend.push({ label: s.legendLearn, color: IMG_PI.KIND.learn });
+    if (kinds.review || kinds.spare) legend.push({ label: s.legendRev, color: IMG_PI.KIND.review });
+    if (kinds.mock) legend.push({ label: s.legendMock, color: IMG_PI.KIND.mock });
+    if (kinds.rest) legend.push({ label: s.legendRest, color: IMG_PI.KIND.rest });
+
+    var ws = weekStart();
+    var firstCol = (plan.days[0].date.getDay() - ws + 7) % 7;
+
+    return {
+      dir: C.dir,
+      family: bodyFamily(),
+      brand: C.brand,
+      brandSub: C.brandSub,
+      brandMark: C.brandMark || '0',
+      kicker: s.kicker,
+      examLine: s.exam.replace('{date}', fmtWeekday.format(exam) + ' ' + fmtDayMonthLong.format(exam)),
+      rangeLine: t.planRange
+        .replace('{from}', fmtWeekday.format(plan.first) + ' ' + fmtDayMonthLong.format(plan.first))
+        .replace('{to}', fmtWeekday.format(plan.last) + ' ' + fmtDayMonthLong.format(plan.last)),
+      facts: [
+        { value: n(plan.totalDays), label: t.statDays, key: true },
+        { value: n(plan.studyCount), label: t.statStudy },
+        { value: n(plan.revCount), label: t.statRev },
+        { value: n(plan.restCount), label: t.statRest }
+      ],
+      perDayLine: t.statPerDay + ' ' + n(plan.perDayUnits) + ' ' + UI.units[plan.unit].short +
+        '  ·  ' + t.statHours + ' ' + n(plan.hours) + ' ' + t.hourUnit,
+      days: plan.days.map(function (d) { return { kind: d.kind }; }),
+      firstCol: firstCol,
+      weekStart: ws,
+      weekdays: weekLetters(ws),
+      legend: legend,
+      cta: s.cta
+    };
+  }
+
+  function imageKey(plan) {
+    return [plan.totalDays, plan.studyCount, plan.revCount, plan.restCount, plan.perDayUnits,
+      plan.hours, plan.unit, plan.first.getTime(), LANG].join('|');
+  }
+
+  function fontsReady() {
+    var fam = bodyFamily();
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    var jobs = [400, 500, 600, 700].map(function (w) {
+      return document.fonts.load(w + ' 58px ' + fam).catch(function () {});
+    });
+    return Promise.all(jobs).then(function () { return document.fonts.ready; });
+  }
+
+  function buildImage(plan) {
+    if (!IMG_PI) return Promise.reject(new Error('no renderer'));
+    var key = imageKey(plan);
+    if (imgCache.blob && imgCache.key === key) return Promise.resolve(imgCache.blob);
+    return fontsReady().then(function () {
+      return IMG_PI.render(specFor(plan));
+    }).then(function (blob) {
+      imgCache = { key: key, blob: blob };
+      return blob;
+    });
+  }
+
+  function fileName() { return (UI.share.file || 'from-zero-plan') + '.png'; }
+
+  function downloadImage(blob) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = fileName();
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 20000);
+  }
+
+  function shareBarHTML() {
+    var s = UI.share;
+    return '<div class="plan-share">' +
+      '<button class="btn btn--primary plan-share-btn" type="button" id="plan-image-btn">' +
+        '<svg class="plan-share-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+          '<path d="M12 16V4M12 4 7.5 8.5M12 4l4.5 4.5M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5" ' +
+          'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+        '<span id="plan-image-label">' + esc(s.button) + '</span>' +
+      '</button>' +
+      '<p class="plan-share-hint">' + esc(s.hint) + '</p>' +
+      '<p class="plan-share-status" id="plan-image-status" role="status" aria-live="polite"></p>' +
+      '</div>';
+  }
+
+  function wireShare(plan) {
+    var btn = document.getElementById('plan-image-btn');
+    var label = document.getElementById('plan-image-label');
+    var status = document.getElementById('plan-image-status');
+    if (!btn || !label || !status || !IMG_PI) return;
+
+    function say(msg) { status.textContent = msg; }
+    function busy(on) {
+      btn.disabled = !!on;
+      label.textContent = on ? UI.share.busy : UI.share.button;
+    }
+
+    /* warm the image in the background, so the tap is instant and a phone can open
+       the share sheet while the tap is still fresh */
+    clearTimeout(imgTimer);
+    imgTimer = setTimeout(function () {
+      buildImage(plan).catch(function () {});
+    }, 700);
+
+    btn.addEventListener('click', function () {
+      busy(true);
+      say('');
+      buildImage(plan).then(function (blob) {
+        var file;
+        try {
+          file = new File([blob], fileName(), { type: 'image/png' });
+        } catch (e) { file = null; }
+        if (file && navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+          return navigator.share({ files: [file], title: UI.share.title, text: UI.share.text })
+            .then(function () { say(UI.share.ready); })
+            .catch(function (err) {
+              if (err && err.name === 'AbortError') { say(UI.share.ready); return; }
+              downloadImage(blob);
+              say(UI.share.fallback);
+            });
+        }
+        downloadImage(blob);
+        say(UI.share.saved);
+      }).catch(function () {
+        say(UI.share.error);
+      }).then(function () { busy(false); });
+    });
   }
 
   function wireTool() {
@@ -475,6 +644,7 @@
     function generate(save) {
       var plan = buildPlan(read());
       out.innerHTML = renderPlan(plan);
+      if (!plan.error) wireShare(plan);
       if (!plan.error && save !== false) savePlan();
     }
     form.addEventListener('submit', function (e) { e.preventDefault(); generate(); });

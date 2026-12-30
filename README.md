@@ -11,6 +11,7 @@ ar/index.html              Arabic page shell: <html lang="ar" dir="rtl">
 en/index.html              English page shell: <html lang="en" dir="ltr">
 assets/site.css            one stylesheet for both directions (logical properties only)
 assets/app.js              renderer + study-plan builder, language-agnostic
+assets/share-image.js      draws the built plan onto a 1080x1350 canvas, for sharing
 assets/languages.js        the list of languages (code, label, direction)
 assets/content/ar.js       ALL Arabic copy: meta, UI strings, sections, footer
 assets/content/en.js       ALL English copy: same shape
@@ -46,6 +47,23 @@ weekly rest day. It computes, in the browser:
 
 Every number is recomputed from the inputs; nothing is hard-coded. All dates, weekdays and numbers
 are formatted with the active language's `Intl` locale.
+
+## The plan as an image
+
+One control sits at the top of a generated plan: it turns that plan into a PNG.
+
+- Drawn in the browser with the canvas 2D API, using the site's own colours and its own
+  fonts (waited for with `document.fonts`), so it works offline like the rest of the site.
+  No library, no network call, nothing uploaded.
+- 1080x1350, which is 4:5: the largest size a feed post shows edge to edge, and still a whole
+  story with nothing cropped.
+- It carries the four headline numbers, the exam date, the per-day load, and a weekday-aligned
+  grid of every day of the plan (new material, revision, mock exam, rest), so the shape of the
+  weeks reads at a glance. The address sits in a full-width band at the bottom, set as large
+  as the width allows.
+- On a phone that can share files it opens the native share sheet; anywhere else the PNG
+  downloads. Both paths say what happened, and a failure says so instead of doing nothing.
+- Arabic is drawn right to left with the same content mirrored; the address stays left to right.
 
 ## The resources library
 
